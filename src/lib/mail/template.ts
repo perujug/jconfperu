@@ -33,7 +33,7 @@ function word(label: string, background: string): string {
 
 /** Correo HTML con la marca de JConf Perú. El duque sale del sitio publicado. */
 export function brandedEmail(text: string, year: number): string {
-  const duke = `${SITE.url}/email/duque-inka.png`;
+  const duke = 'https://www.jconfperu.com/email/duque-inka.png';
   return `<!DOCTYPE html>
 <html lang="es">
 <body style="margin:0;padding:0;background:${CANVAS};">

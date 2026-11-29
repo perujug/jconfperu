@@ -9,7 +9,7 @@ test('el correo usa los colores de JConf Perú y el duque inka', () => {
   assert.match(html, /#0b0f28/);
   assert.match(html, /JCONF/);
   assert.match(html, /PERÚ/);
-  assert.match(html, /https:\/\/jconfperu\.com\/email\/duque-inka\.png/);
+  assert.match(html, /https:\/\/www\.jconfperu\.com\/email\/duque-inka\.png/);
   assert.match(html, /Duque Inka/);
   assert.match(html, /Tu certificado &lt;b&gt;sigue&lt;\/b&gt; pendiente\./);
   assert.equal(html.includes('<b>sigue</b>'), false);
