@@ -13,7 +13,7 @@ import { canDownload, normalizePhone, paymentStatus } from '@lib/certificates/re
 import { certificateClaimOpen, certificateReleased } from '@lib/certificates/release';
 import CertificateShare from '@components/CertificateShare.astro';
 import { editionFacts, recognitionParagraph } from '@lib/certificates/snapshot';
-import { claimEmail, findAttendeeByGithub, issueForGithub, linkAttendeesByGithubEmails, registerSelf, submitOnlineCode, yearHasAttendees, yearIsOpen } from '@lib/certificates/store';
+import { claimEmail, findAttendeeByGithub, issueForGithub, linkAttendeesByGithubEmails, registerSelf, submitOnlineCode, yearAccess, yearHasAttendees } from '@lib/certificates/store';
 import { correctionMessage, whatsAppLink } from '@lib/certificates/whatsapp';
 import { authConfigured, whatsAppPhone } from '@lib/config';
 import { getEditionByYear } from '@lib/editions';
@@ -36,6 +36,7 @@ const facts = edition
 
 let dbError = false;
 let open = false;
+let registrationOpen = false;
 let roster = false;
 let row: AttendeeRow | null = null;
 
@@ -43,7 +44,9 @@ if (edition) {
   try {
     roster = await yearHasAttendees(year);
     if (session) {
-      open = roster && certificateClaimOpen(year, await yearIsOpen(year));
+      const access = await yearAccess(year);
+      registrationOpen = access.open;
+      open = roster && certificateClaimOpen(year, access.open);
       if (session.emails.length > 0) {
         await linkAttendeesByGithubEmails({ githubId: session.githubId, githubLogin: session.login, emails: session.emails });
       }
@@ -58,6 +61,32 @@ if (Astro.request.method === 'POST' && edition && session && facts && !dbError) 
   const form = await Astro.request.formData();
   const intent = String(form.get('intent') ?? '');
   try {
+    if (intent === 'register' && !row) {
+      const names = validateNames(String(form.get('givenName') ?? ''), String(form.get('familyName') ?? ''));
+      if (!names.ok) return Astro.redirect(`${back}?aviso=invalid-name`);
+      const phoneRaw = String(form.get('phone') ?? '');
+      const phone = phoneRaw.trim() ? normalizePhone(phoneRaw) : null;
+      if (phoneRaw.trim() && !phone) return Astro.redirect(`${back}?aviso=invalid-phone`);
+      const emailRaw = String(form.get('email') ?? '');
+      const email = emailRaw.trim() ? normalizeEmail(emailRaw) : null;
+      if (emailRaw.trim() && !email) return Astro.redirect(`${back}?aviso=invalid-email`);
+      const access = await yearAccess(year);
+      const outcome = await registerSelf({
+        year,
+        token: access.token ?? '',
+        githubId: session.githubId,
+        githubLogin: session.login,
+        givenName: names.givenName,
+        familyName: names.familyName,
+        email,
+        phone,
+      });
+      if (outcome === 'taken') return Astro.redirect(`${back}?aviso=taken`);
+      if (outcome === 'locked') return Astro.redirect(`${back}?aviso=locked`);
+      if (outcome !== 'created' && outcome !== 'updated') return Astro.redirect(`${back}?aviso=closed`);
+      return Astro.redirect(`${back}?aviso=registered`);
+    }
+
     if (intent === 'claim') {
       const email = normalizeEmail(String(form.get('email') ?? ''));
       const givenName = String(form.get('givenName') ?? '');
@@ -166,7 +195,7 @@ const whatsApp = session
       }),
     )
   : null;
-const showWhatsApp = step === 'claim' || avisoCode === 'missing' || avisoCode === 'taken' || avisoCode === 'revoked' || step === 'forbidden';
+const showWhatsApp = (step === 'claim' && !registrationOpen) || avisoCode === 'missing' || avisoCode === 'taken' || avisoCode === 'revoked' || step === 'forbidden';
 const released = Number.isInteger(year) && certificateReleased(year);
 const shareUrl =
   released && row?.issuedAt && row.publicCode
@@ -221,7 +250,33 @@ const shareUrl =
           }
 
           {
-            session && !dbError && step === 'claim' && (
+            session && !dbError && step === 'claim' && registrationOpen && (
+              <form class="mt-8 grid gap-4 max-w-xl" method="post">
+                <p>Escribe el nombre que debe salir en el certificado. El correo y el celular son opcionales. Quedas registrado y el certificado queda pendiente de validación.</p>
+                <input type="hidden" name="intent" value="register" />
+                <label class="grid gap-1">
+                  <span class="font-bold">Nombres</span>
+                  <input class="border px-3 py-2" style="border-color: var(--border-subtle);" name="givenName" required value={givenValue} autocomplete="given-name" />
+                </label>
+                <label class="grid gap-1">
+                  <span class="font-bold">Apellidos</span>
+                  <input class="border px-3 py-2" style="border-color: var(--border-subtle);" name="familyName" required value={familyValue} autocomplete="family-name" />
+                </label>
+                <label class="grid gap-1">
+                  <span class="font-bold">Correo, opcional</span>
+                  <input class="border px-3 py-2" style="border-color: var(--border-subtle);" type="email" name="email" autocomplete="email" />
+                </label>
+                <label class="grid gap-1">
+                  <span class="font-bold">Celular, opcional</span>
+                  <input class="border px-3 py-2" style="border-color: var(--border-subtle);" name="phone" autocomplete="tel" placeholder="987654321" />
+                </label>
+                <button class="main-btn" type="submit">Registrarme</button>
+              </form>
+            )
+          }
+
+          {
+            session && !dbError && step === 'claim' && !registrationOpen && (
               <p class="mt-8 max-w-xl">
                 La cuenta @{session.login} no está en la lista de {edition.data.title} y el correo de GitHub no coincide con el registro. Pide a soporte que actualice el correo o el GitHub.
               </p>
@@ -231,23 +286,7 @@ const shareUrl =
           {
             session && !dbError && step === 'pending' && (
               <div class="mt-8 grid gap-8 max-w-xl">
-                {
-                  released ? (
-                    <>
-                      <p>Tu registro está pendiente. El certificado se descarga cuando confirmemos el pago o cuando escribas el código dicho en las charlas online.</p>
-                      <form class="grid gap-4" method="post">
-                        <input type="hidden" name="intent" value="code" />
-                        <label class="grid gap-1">
-                          <span class="font-bold">Código de la charla online</span>
-                          <input class="border px-3 py-2" style="border-color: var(--border-subtle);" name="code" required autocomplete="off" />
-                        </label>
-                        <button class="main-btn" type="submit">Validar código</button>
-                      </form>
-                    </>
-                  ) : (
-                    <p>Revisa el nombre que irá en el certificado. La descarga se abre al terminar el evento.</p>
-                  )
-                }
+                <p>Tu certificado está pendiente de validación.</p>
                 <form class="grid gap-4" method="post">
                   <input type="hidden" name="intent" value="profile" />
                   <label class="grid gap-1">

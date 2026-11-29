@@ -78,7 +78,7 @@ const notice = attendeeNotice(Astro.url.searchParams.get('aviso'), year);
           <p class="text-sm font-bold uppercase tracking-wide text-brand-accent">JConf Perú {year}</p>
           <h1 class="font-display text-4xl font-black mt-2">Registro para el certificado</h1>
           <p class="mt-4" style="color: var(--fg-muted);">
-            Escribe el nombre que debe salir en el certificado. El correo y el celular son opcionales. El certificado se descarga cuando confirmemos el pago o cuando escribas el código de la charla online.
+            Escribe el nombre que debe salir en el certificado. El correo y el celular son opcionales. El certificado queda pendiente de validación.
           </p>
           {notice && <p class="mt-6" role="alert">{notice}</p>}
           {dbError && <p class="mt-6" role="alert">No pudimos guardar el registro. Inténtalo de nuevo en unos minutos.</p>}

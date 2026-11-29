@@ -334,7 +334,7 @@ const notices: Record<string, string> = {
                   <div class="split">
                     <section class="card">
                       <h2>Enlace de registro</h2>
-                      <p>Compártelo o muestra el QR. Quien entre anota su nombre. El certificado sale solo si lo marcas PAID o si escribe el código de la charla.</p>
+                      <p>Compártelo o muestra el QR. Quien entre anota su nombre. El certificado queda pendiente de validación hasta que lo marques PAID.</p>
                       <p>Después del evento, el participante entra a <a href={accountUrl}>{accountUrl}</a> con la misma cuenta de GitHub y descarga desde ahí.</p>
                       {registerQr && <img class="qr" src={registerQr} alt="QR del registro de certificados" width="160" height="160" />}
                       <p class="example">{registerUrl}</p>
@@ -371,7 +371,7 @@ const notices: Record<string, string> = {
                       <input type="hidden" name="intent" value="toggle" />
                       <input type="hidden" name="open" value={open ? '0' : '1'} />
                       <strong>{open ? 'Recepción abierta' : 'Recepción cerrada'}</strong>
-                      <span>{open ? 'El enlace acepta registros. El PDF sale con PAID o con el código online.' : 'Nadie nuevo puede registrarse. Los ya validados siguen disponibles.'}</span>
+                      <span>{open ? 'El enlace acepta registros. El PDF sale cuando lo marques PAID.' : 'Nadie nuevo puede registrarse. Los ya validados siguen disponibles.'}</span>
                       <button class="btn" type="submit">{open ? 'Cerrar registros' : 'Abrir registros'}</button>
                     </form>
                   </div>
