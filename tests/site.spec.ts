@@ -71,9 +71,9 @@ test('mobile navigation opens and exposes the primary links', async ({ page }, t
   await expect(menu.getByRole('link', { name: 'Agenda' })).toBeVisible();
 });
 
-test('home features JConf Perú 2026', async ({ page }) => {
+test('home features JConf Perú 2027', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'JConf Perú 2026' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'JConf Perú 2027' })).toBeVisible();
 });
 
 test('payment info excludes the expired group early bird ticket', async ({ page }) => {
