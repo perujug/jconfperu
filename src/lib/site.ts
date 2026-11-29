@@ -35,6 +35,7 @@ export const CONTACT_EMAILS = [
   { name: 'José Díaz', email: 'jose.diaz@joedayz.pe' },
   { name: 'Carlos Zela', email: 'c.zelabueno@gmail.com' },
   { name: 'Jhosep Luna', email: 'jhosep.dario@gmail.com' },
+  { name: 'Jefferson Cabrera', email: 'jccristian2121@gmail.com' },
 ];
 
 export const NAV_ITEMS = [

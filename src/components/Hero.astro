@@ -9,18 +9,20 @@ interface Props {
 const { edition } = Astro.props;
 const { data } = edition;
 
+const shownDate = data.countdown ?? data.date;
 const formattedDate =
-  data.date != null
+  shownDate != null
     ? new Intl.DateTimeFormat('es-PE', {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
         year: 'numeric',
-      }).format(data.date)
+        timeZone: 'America/Lima',
+      }).format(shownDate)
     : null;
 
 const dateLabel = formattedDate
-  ? data.dateLabel
+  ? !data.countdown && data.dateLabel
     ? `${formattedDate} · ${data.dateLabel}`
     : formattedDate
   : (data.dateLabel ?? 'Fecha por anunciar');
@@ -50,7 +52,7 @@ const mapsHref = data.venue?.mapsQuery
     </p>
 
     {
-      data.date && (
+      shownDate && (
         <p class="text-xl sm:text-3xl font-bold uppercase text-white">{dateLabel}</p>
       )
     }
