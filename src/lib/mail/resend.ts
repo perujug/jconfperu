@@ -37,15 +37,22 @@ export function mailRecipients(people: MailPerson[], group: MailGroup): { to: st
 
 type SendResult = { sent: number; error?: string };
 
-export async function sendBrandedEmails(input: { to: string[]; subject: string; text: string; year: number }): Promise<SendResult> {
+export async function sendBrandedEmails(input: {
+  to: string[];
+  subject: string;
+  text: string;
+  year: number;
+  replyTo?: string;
+  cta?: { href: string; label: string };
+}): Promise<SendResult> {
   const key = resendApiKey();
   const from = resendFrom();
   if (!key || !from) return { sent: 0, error: 'config' };
   const subject = cleanSubject(input.subject);
   const text = input.text.trim();
   if (!subject || !text || input.to.length === 0) return { sent: 0, error: 'empty' };
-  const html = brandedEmail(text, input.year);
-  const replyTo = CONTACT_EMAILS[0]?.email;
+  const html = brandedEmail(text, input.year, input.cta);
+  const replyTo = input.replyTo || CONTACT_EMAILS[0]?.email;
   let sent = 0;
   for (let index = 0; index < input.to.length; index += 100) {
     const chunk = input.to.slice(index, index + 100);

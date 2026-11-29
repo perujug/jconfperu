@@ -16,6 +16,8 @@ const editions = defineCollection({
       tagline: z.string(),
       // Fecha del evento. Si está pendiente puede ser null.
       date: z.coerce.date().nullable().default(null),
+      // Cuenta regresiva del home. Si falta, usa la fecha de la edición.
+      countdown: z.coerce.date().optional(),
       // Texto humano para mostrar cuando la fecha aún no está confirmada.
       dateLabel: z.string().optional(),
       // Estado: upcoming = próxima edición destacada en home; past = ya ocurrió.

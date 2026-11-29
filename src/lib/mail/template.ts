@@ -32,8 +32,9 @@ function word(label: string, background: string): string {
 }
 
 /** Correo HTML con la marca de JConf Perú. El duque sale del sitio publicado. */
-export function brandedEmail(text: string, year: number): string {
+export function brandedEmail(text: string, year: number, cta?: { href: string; label: string }): string {
   const duke = 'https://www.jconfperu.com/email/duque-inka.png';
+  const action = cta ?? { href: `${SITE.url}/certificado/${year}/`, label: 'Ver mi certificado' };
   return `<!DOCTYPE html>
 <html lang="es">
 <body style="margin:0;padding:0;background:${CANVAS};">
@@ -60,7 +61,7 @@ export function brandedEmail(text: string, year: number): string {
 ${paragraphs(text)}
 </td></tr>
 <tr><td style="padding:8px 28px 28px;font-family:Arial,Helvetica,sans-serif;">
-<a href="${SITE.url}/certificado/${year}/" style="display:inline-block;background:${RED};color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;padding:12px 18px;">Ver mi certificado</a>
+<a href="${escapeHtml(action.href)}" style="display:inline-block;background:${RED};color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;padding:12px 18px;">${escapeHtml(action.label)}</a>
 </td></tr>
 <tr><td style="background:${INK};padding:18px 28px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#d7d9e4;">
 JConf Perú · Peru JUG<br>

@@ -55,7 +55,7 @@ const mapsHref = data.venue?.mapsQuery
       )
     }
 
-    <Countdown target={data.date} placeholder={data.date ? '¡Evento en curso!' : dateLabel} />
+    <Countdown target={data.countdown ?? data.date} placeholder={data.countdown || data.date ? '¡Evento en curso!' : dateLabel} />
 
     {
       locationLabel && (
@@ -77,13 +77,15 @@ const mapsHref = data.venue?.mapsQuery
     {
       data.cta && (
         <div class="mt-2">
-          <a
-            href={data.cta.href}
-            class:list={['main-btn', data.cta.disabled && 'is-disabled']}
-            aria-disabled={data.cta.disabled ? 'true' : undefined}
-          >
-            {data.cta.label}
-          </a>
+          {
+            data.cta.disabled ? (
+              <span class="main-btn is-disabled" aria-disabled="true">{data.cta.label}</span>
+            ) : (
+              <a href={data.cta.href} class="main-btn">
+                {data.cta.label}
+              </a>
+            )
+          }
           {data.cta.note && <p class="text-sm text-white/80 mt-3">{data.cta.note}</p>}
         </div>
       )

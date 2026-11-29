@@ -9,6 +9,7 @@ import { applyOnlineCode, canDownload, paymentStatus, registrationAllowed, type 
 import { certificateClaimOpen } from '@lib/certificates/release';
 import { freezeCertificate, recognitionParagraph, type EditionFacts, type FrozenCertificate } from '@lib/certificates/snapshot';
 import { bootstrapAdminIds } from '@lib/config';
+import { notifyCertificateReady, notifyRegistration } from '@lib/mail/notices';
 import { resolveGithubAccount } from '@lib/auth/github';
 
 function isUniqueViolation(error: unknown): boolean {
@@ -433,6 +434,13 @@ export async function registerSelf(input: {
       githubLogin: input.githubLogin,
       publicCode: newPublicCode(),
     });
+    await notifyRegistration({
+      year: input.year,
+      name: displayName,
+      email: input.email,
+      phone: input.phone,
+      githubLogin: input.githubLogin,
+    });
     return 'created';
   }
 
@@ -470,6 +478,7 @@ export async function setRosterKind(id: string, kind: 'paid' | 'speaker' | 'orga
   const rows = await db.select().from(attendees).where(eq(attendees.id, id)).limit(1);
   const row = rows[0];
   if (!row) return;
+  const becamePaid = kind === 'paid' && paymentStatus(row.paymentStatus) !== 'paid' && row.revokedAt == null;
   await db
     .update(attendees)
     .set({
@@ -480,6 +489,13 @@ export async function setRosterKind(id: string, kind: 'paid' | 'speaker' | 'orga
       updatedAt: new Date(),
     })
     .where(eq(attendees.id, id));
+  if (becamePaid) {
+    await notifyCertificateReady({
+      year: row.year,
+      name: row.displayName || row.suggestedName,
+      email: row.email,
+    });
+  }
 }
 
 export async function updateAttendeeEmail(id: string, raw: string): Promise<'updated' | 'invalid' | 'taken' | 'missing'> {
@@ -507,7 +523,18 @@ export async function updateAttendeeEmail(id: string, raw: string): Promise<'upd
 
 export async function setPaymentStatus(id: string, status: Extract<PaymentStatus, 'paid' | 'unpaid'>): Promise<void> {
   const db = await getDb();
+  const rows = await db.select().from(attendees).where(eq(attendees.id, id)).limit(1);
+  const row = rows[0];
+  if (!row || paymentStatus(row.paymentStatus) === status) return;
+  const becamePaid = status === 'paid' && row.revokedAt == null;
   await db.update(attendees).set({ paymentStatus: status, updatedAt: new Date() }).where(eq(attendees.id, id));
+  if (becamePaid) {
+    await notifyCertificateReady({
+      year: row.year,
+      name: row.displayName || row.suggestedName,
+      email: row.email,
+    });
+  }
 }
 
 export async function setRevoked(id: string, revoked: boolean): Promise<void> {
