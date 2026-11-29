@@ -68,6 +68,7 @@ const aboutDate =
       }).format(edition.data.date)
     : (edition.data.dateLabel ?? 'fecha por anunciar');
 const editionHasPassed = edition.data.date != null && edition.data.date.getTime() < Date.now();
+const homeTitle = edition.data.countdown ? `JConf Perú ${edition.data.countdown.getFullYear()}` : edition.data.title;
 
 // JSON-LD del evento.
 const eventJsonLd = {
@@ -107,8 +108,8 @@ const eventJsonLd = {
 ---
 
 <Layout
-  title={edition.data.title}
-  description={`${edition.data.title}: ${edition.data.tagline} Organizada por Peru JUG.`}
+  title={homeTitle}
+  description={`${homeTitle}: ${edition.data.tagline} Organizada por Peru JUG.`}
   jsonLd={eventJsonLd}
 >
   <Hero edition={edition} />

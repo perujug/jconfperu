@@ -10,6 +10,7 @@ const { edition } = Astro.props;
 const { data } = edition;
 
 const shownDate = data.countdown ?? data.date;
+const heroTitle = data.countdown ? `JConf Perú ${data.countdown.getFullYear()}` : data.title;
 const formattedDate =
   shownDate != null
     ? new Intl.DateTimeFormat('es-PE', {
@@ -44,7 +45,7 @@ const mapsHref = data.venue?.mapsQuery
       id="hero-title"
       class="font-display text-4xl sm:text-6xl font-black uppercase tracking-wide leading-tight text-white"
     >
-      {data.title}
+      {heroTitle}
     </h1>
 
     <p class="text-base sm:text-xl uppercase tracking-wide text-white">
