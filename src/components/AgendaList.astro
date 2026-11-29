@@ -27,6 +27,8 @@ interface AgendaSession {
     youtubeUrl?: string | null;
     facebookUrl?: string | null;
     linkedinUrl?: string | null;
+    slidesUrl?: string | null;
+    repoUrl?: string | null;
   };
 }
 
@@ -229,8 +231,14 @@ const showWorkshop = placed.some((item) => item.kind === 'workshop');
               <i class="fa fa-video-camera" aria-hidden="true"></i> Ver en Riverside
             </a>
           )}
-          {(session.data.youtubeUrl || session.data.facebookUrl || session.data.linkedinUrl) && (
+          {(session.data.youtubeUrl || session.data.facebookUrl || session.data.linkedinUrl || session.data.slidesUrl || session.data.repoUrl) && (
             <p class="recordings">
+              {session.data.slidesUrl && (
+                <a href={session.data.slidesUrl} target="_blank" rel="noopener noreferrer">Presentación</a>
+              )}
+              {session.data.repoUrl && (
+                <a href={session.data.repoUrl} target="_blank" rel="noopener noreferrer">Repositorio</a>
+              )}
               {session.data.youtubeUrl && (
                 <a href={session.data.youtubeUrl} target="_blank" rel="noopener noreferrer">YouTube</a>
               )}

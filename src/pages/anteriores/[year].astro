@@ -38,6 +38,11 @@ const platinum = sponsors.filter((s) => s.data.tier === 'platinum');
 const gold = sponsors.filter((s) => s.data.tier === 'gold');
 const silver = sponsors.filter((s) => s.data.tier === 'silver');
 
+const photos = [
+  ...(edition.data.cover ? [edition.data.cover] : []),
+  ...edition.data.gallery,
+];
+
 const dateLabel =
   edition.data.date != null
     ? new Intl.DateTimeFormat('es-PE', {
@@ -76,7 +81,7 @@ const eventJsonLd = {
 
 <Layout
   title={edition.data.title}
-  description={`Resumen de ${edition.data.title}: agenda, speakers y sponsors.`}
+  description={`Archivo de ${edition.data.title}: fotos, speakers, agenda, presentaciones y repositorios.`}
   jsonLd={eventJsonLd}
 >
   <section class="bg-starfield text-white relative overflow-hidden">
@@ -119,6 +124,28 @@ const eventJsonLd = {
     </article>
     <StatsBar stats={edition.data.stats} />
   </section>
+
+  {
+    photos.length > 0 && (
+      <section class="border-t py-12 max-w-6xl mx-auto px-4 sm:px-6" style="border-color: var(--border-subtle);">
+        <SectionTitle eyebrow="Recuerdos" title="Fotos" />
+        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 list-none p-0 m-0">
+          {photos.map((photo, index) => (
+            <li class:list={[photos.length === 1 && 'sm:col-span-2 lg:col-span-3']}>
+              <Image
+                src={photo}
+                alt={`Foto ${index + 1} de ${edition.data.title}`}
+                widths={[480, 800, 1200]}
+                sizes={photos.length === 1 ? '(min-width: 1024px) 960px, 100vw' : '(min-width: 1024px) 30vw, 100vw'}
+                class:list={['w-full rounded-card', photos.length === 1 ? 'h-auto' : 'h-72 object-cover']}
+                loading="lazy"
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 
   {
     organizers.length > 0 && (

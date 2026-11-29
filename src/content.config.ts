@@ -185,6 +185,8 @@ const sessions = defineCollection({
     youtubeUrl: z.url().optional(),
     facebookUrl: z.url().optional(),
     linkedinUrl: z.url().optional(),
+    slidesUrl: z.url().optional(),
+    repoUrl: z.url().optional(),
     type: z.enum(['talk', 'break', 'keynote', 'panel', 'opening', 'closing']).default('talk'),
   }),
 });

@@ -67,6 +67,7 @@ const aboutDate =
         year: 'numeric',
       }).format(edition.data.date)
     : (edition.data.dateLabel ?? 'fecha por anunciar');
+const editionHasPassed = edition.data.date != null && edition.data.date.getTime() < Date.now();
 
 // JSON-LD del evento.
 const eventJsonLd = {
@@ -112,15 +113,24 @@ const eventJsonLd = {
 >
   <Hero edition={edition} />
 
+  <section class="next-edition" aria-labelledby="next-edition-title">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-10 text-center">
+      <p class="next-edition-kicker">Próxima edición</p>
+      <h2 id="next-edition-title">JConf Perú 2027</h2>
+      <p class="next-edition-date">Sábado 27 de noviembre de 2027</p>
+      <p class="next-edition-cfp">El Call for Papers se anunciará en marzo.</p>
+    </div>
+  </section>
+
   <CertificateNotice year={edition.data.year} />
 
   <section id="about" class="py-16">
     <div class="max-w-5xl mx-auto px-4 sm:px-6">
       <SectionTitle title="Acerca de" highlight="JCONF" />
       <p class="text-center max-w-3xl mx-auto text-base sm:text-lg leading-relaxed" style="color: var(--fg-base);">
-        <strong>{edition.data.title}</strong> será un Full Day presencial el <strong>{aboutDate}</strong>{edition.data.dateLabel && <>, de <strong>{edition.data.dateLabel}</strong></>}.
-        Busca conectar a desarrolladores y empresas interesadas en las tecnologías alrededor de Java.
-        Contaremos con <strong>expositores de diferentes partes del mundo</strong> que compartirán con nosotros
+        <strong>{edition.data.title}</strong> {editionHasPassed ? 'fue' : 'será'} un Full Day presencial el <strong>{aboutDate}</strong>{edition.data.dateLabel && <>, de <strong>{edition.data.dateLabel}</strong></>}.
+        {editionHasPassed ? 'Buscó' : 'Busca'} conectar a desarrolladores y empresas interesadas en las tecnologías alrededor de Java.
+        {editionHasPassed ? 'Contamos' : 'Contaremos'} con <strong>expositores de diferentes partes del mundo</strong> que {editionHasPassed ? 'compartieron' : 'compartirán'} con nosotros
         los paradigmas y tecnologías que actualmente están marcando la pauta en el mercado y lo que se viene a
         futuro con respecto a Java, Jakarta EE, Spring, GraalVM, Microprofile, Cloud Computing, arquitecturas
         nativas en la nube, Contenedores, DevOps, Inteligencia Artificial, etc.
@@ -313,3 +323,35 @@ const eventJsonLd = {
     </div>
   </section>
 </Layout>
+
+<style>
+  .next-edition {
+    background: #0b0f28;
+    color: #fff;
+  }
+  .next-edition-kicker {
+    margin: 0;
+    color: #ff4d6d;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .next-edition h2 {
+    margin: 0.35rem 0 0;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  .next-edition-date {
+    margin: 0.75rem 0 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+  .next-edition-cfp {
+    margin: 0.45rem 0 0;
+    color: #d7d9e4;
+  }
+</style>

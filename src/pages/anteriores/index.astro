@@ -9,7 +9,7 @@ const editions = await getPastEditions();
 
 <Layout
   title="Ediciones anteriores"
-  description="Archivo de ediciones pasadas de JConf Perú: speakers, agendas y sponsors de cada año."
+  description="Archivo de ediciones pasadas de JConf Perú: fotos, speakers, agendas, presentaciones y repositorios."
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <SectionTitle
@@ -19,7 +19,7 @@ const editions = await getPastEditions();
     />
     <p class="text-center max-w-2xl mx-auto -mt-4 mb-10" style="color: var(--fg-muted);">
       Cada año reunimos a la comunidad Java en una nueva edición de JConf Perú.
-      Aquí puedes revisar las ediciones pasadas con su agenda, speakers y sponsors.
+      Aquí puedes revisar las ediciones pasadas: fotos, speakers, agenda, presentaciones y repositorios.
     </p>
     <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {editions.map((e) => <li><EditionCard edition={e} /></li>)}
