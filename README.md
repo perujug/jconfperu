@@ -147,6 +147,8 @@ Estas variables viven en el proyecto de Vercel. El build no las necesita y no va
 - `GITHUB_CLIENT_ID` y `GITHUB_CLIENT_SECRET`: OAuth app de la organización Peru JUG. La callback es `https://jconfperu.com/auth/github/callback/`.
 - `ADMIN_GITHUB_IDS`: ids numéricos de GitHub, separados por coma. Esos organizadores entran siempre. Desde el admin se pueden sumar otros sin otro deploy.
 - `CERT_WHATSAPP_E164`: número directo del organizador, con código de país. No es el grupo de la comunidad.
+- `RESEND_API_KEY`: clave de Resend para los correos del admin.
+- `RESEND_FROM`: remitente verificado en Resend, por ejemplo `JConf Perú <hola@jconfperu.com>`.
 
 ## 🎤 Cómo agregar un speaker
 

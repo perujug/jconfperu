@@ -5,6 +5,8 @@ import Layout from '@layouts/Layout.astro';
 import { resolveGithubAccount } from '@lib/auth/github';
 import { deleteTempCookie, readSession, setTempCookie } from '@lib/auth/session';
 import { rosterWorkbook } from '@lib/certificates/excel';
+import { normalizeEmail } from '@lib/certificates/names';
+import { mailRecipients, sendBrandedEmails } from '@lib/mail/resend';
 import { parseRole, ROLES } from '@lib/certificates/roles';
 import { editionFacts } from '@lib/certificates/snapshot';
 import { normalizePhone, paymentStatus } from '@lib/certificates/registration';
@@ -31,12 +33,12 @@ import {
 } from '@lib/certificates/store';
 import { whatsAppLink } from '@lib/certificates/whatsapp';
 import QRCode from 'qrcode';
-import { authConfigured, bootstrapAdminIds } from '@lib/config';
+import { authConfigured, bootstrapAdminIds, resendConfigured } from '@lib/config';
 import { publicUrl } from '@lib/site';
 import { getAllEditions } from '@lib/editions';
 import type { CsvIssue } from '@lib/certificates/csv';
 
-const views = ['resumen', 'lista', 'carga', 'organizadores'] as const;
+const views = ['resumen', 'lista', 'correo', 'carga', 'organizadores'] as const;
 type AdminView = (typeof views)[number];
 
 const session = await readSession(Astro.cookies);
@@ -154,6 +156,30 @@ if (Astro.request.method === 'POST' && session && allowed && year && !dbError) {
       await setOnlineCode(year, String(form.get('code') ?? ''));
       return Astro.redirect(adminPath(year, 'resumen'));
     }
+    if (intent === 'mail') {
+      const subject = String(form.get('asunto') ?? '');
+      const text = String(form.get('mensaje') ?? '');
+      const paraRaw = String(form.get('para') ?? '').trim();
+      const direct = paraRaw ? normalizeEmail(paraRaw) : null;
+      const requestedGroup = String(form.get('grupo') ?? '');
+      const group = requestedGroup === 'paid' || requestedGroup === 'unpaid' ? requestedGroup : 'todos';
+      const roster = mailRecipients(await listAttendees(year), group);
+      const to = paraRaw ? (direct ? [direct] : []) : roster.to;
+      const withoutEmail = paraRaw ? 0 : roster.withoutEmail;
+      if (!resendConfigured()) return Astro.redirect(adminPath(year, 'correo', 'mail-config'));
+      if (to.length === 0 || !subject.trim() || !text.trim()) return Astro.redirect(adminPath(year, 'correo', 'mail-empty'));
+      const result = await sendBrandedEmails({ to, subject, text, year });
+      if (result.error === 'config') return Astro.redirect(adminPath(year, 'correo', 'mail-config'));
+      if (result.error) return Astro.redirect(adminPath(year, 'correo', 'mail-failed'));
+      const params = new URLSearchParams({
+        year: String(year),
+        vista: 'correo',
+        aviso: 'mail-sent',
+        enviados: String(result.sent),
+        sin: String(withoutEmail),
+      });
+      return Astro.redirect(`/admin/certificados/?${params}`);
+    }
     if (intent === 'payment') {
       await setPaymentStatus(String(form.get('id') ?? ''), form.get('status') === 'paid' ? 'paid' : 'unpaid');
       return Astro.redirect(listBack());
@@ -206,6 +232,7 @@ const registerQr = registerUrl ? await QRCode.toDataURL(registerUrl, { margin: 1
 const nav = [
   ['resumen', 'Resumen'],
   ['lista', 'Lista'],
+  ['correo', 'Correo'],
   ['carga', 'Carga'],
   ['organizadores', 'Organizadores'],
 ] as const;
@@ -245,7 +272,19 @@ const notices: Record<string, string> = {
   github: 'No encontramos esa cuenta de GitHub.',
   phone: 'Revisa el celular. Puedes dejarlo vacío.',
   error: 'No pudimos guardar el cambio.',
+  'mail-config': 'Falta RESEND_API_KEY o RESEND_FROM en el servidor. El remitente tiene que estar verificado en Resend.',
+  'mail-empty': 'Escribe el asunto, el mensaje y al menos un correo de destino.',
+  'mail-failed': 'Resend no aceptó el envío. Revisa el dominio del remitente.',
 };
+const mailTo = Astro.url.searchParams.get('para') ?? '';
+const mailSent = Astro.url.searchParams.get('enviados') ?? '0';
+const mailMissing = Astro.url.searchParams.get('sin') ?? '0';
+const mailGroups = {
+  todos: mailRecipients(people, 'todos'),
+  paid: mailRecipients(people, 'paid'),
+  unpaid: mailRecipients(people, 'unpaid'),
+};
+const mailReady = resendConfigured();
 ---
 
 <Layout admin title="Certificados" description="Administración de certificados de JConf Perú." noindex>
@@ -458,6 +497,7 @@ const notices: Record<string, string> = {
                                             aria-label={`Correo de ${person.displayName || person.suggestedName}`}
                                           />
                                           <button type="submit">Guardar</button>
+                                          {person.email && <a href={`/admin/certificados/?year=${year}&vista=correo&para=${encodeURIComponent(person.email)}`}>Enviar</a>}
                                         </form>
                                       </td>
                                       <td>{person.githubLogin ? `@${person.githubLogin}` : person.githubId ? String(person.githubId) : '—'}</td>
@@ -570,6 +610,39 @@ rosa.vega@correo.com,Rosa Vega,voluntario</pre>
                     <button class="btn" type="submit">Agregar a {year}</button>
                   </form>
                 </div>
+              )
+            }
+
+            {
+              view === 'correo' && (
+                <form method="post" class="card">
+                  <h2>Correo</h2>
+                  <p>Sale con los colores de JConf Perú, el logo y el duque inka. Si escribes una dirección, el correo es solo para esa persona. Si la dejas vacía, sale al grupo y no se repite la misma dirección.</p>
+                  {aviso === 'mail-sent' && <p role="status">Enviamos {mailSent} correos. {mailMissing} personas del grupo no tienen correo.</p>}
+                  {!mailReady && <p class="error">Todavía no está Resend. En el servidor hacen falta RESEND_API_KEY y RESEND_FROM.</p>}
+                  <input type="hidden" name="intent" value="mail" />
+                  <label>
+                    Para una persona
+                    <input type="email" name="para" value={mailTo} placeholder="ana@example.com" autocomplete="off" />
+                  </label>
+                  <label>
+                    O para un grupo
+                    <select name="grupo">
+                      <option value="todos">Todos con correo ({mailGroups.todos.to.length})</option>
+                      <option value="paid">PAID ({mailGroups.paid.to.length})</option>
+                      <option value="unpaid">UNPAID ({mailGroups.unpaid.to.length})</option>
+                    </select>
+                  </label>
+                  <label>
+                    Asunto
+                    <input name="asunto" required maxlength="150" />
+                  </label>
+                  <label>
+                    Mensaje
+                    <textarea name="mensaje" required rows="8" maxlength="8000"></textarea>
+                  </label>
+                  <button class="btn" type="submit" disabled={!mailReady}>Enviar</button>
+                </form>
               )
             }
 
@@ -764,7 +837,8 @@ rosa.vega@correo.com,Rosa Vega,voluntario</pre>
     font-weight: 700;
   }
   input,
-  select {
+  select,
+  textarea {
     width: 100%;
     padding: 0.55rem 0.7rem;
     color: var(--fg-strong);

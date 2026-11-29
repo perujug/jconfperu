@@ -15,7 +15,7 @@
     "typecheck": "astro check",
     "validate:site": "node scripts/validate-built-site.mjs",
     "test:site": "playwright test",
-    "test:unit": "tsx --test src/lib/certificates/logic.test.ts",
+    "test:unit": "tsx --test src/lib/certificates/logic.test.ts src/lib/mail/template.test.ts",
     "test": "npm run audit && npm run test:unit && npm run check && npm run build && npm run validate:site && npm run test:site",
     "audit": "npm audit --audit-level=high"
   },

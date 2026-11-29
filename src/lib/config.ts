@@ -35,3 +35,15 @@ export function bootstrapAdminIds(): number[] {
 export function authConfigured(): boolean {
   return Boolean(authSecret() && githubClientId() && githubClientSecret());
 }
+
+export function resendApiKey(): string {
+  return read('RESEND_API_KEY');
+}
+
+export function resendFrom(): string {
+  return read('RESEND_FROM');
+}
+
+export function resendConfigured(): boolean {
+  return Boolean(resendApiKey() && resendFrom());
+}
